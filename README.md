@@ -73,3 +73,7 @@ py manage.py test
 ## Stack
 
 Python, Django, Django templates, HTML, CSS, vanilla JavaScript, SQLite (default) / optional MySQL.
+
+## Vercel deployment
+
+The repository includes a Vercel serverless entry point at `api/index.py` and routing in `vercel.json`. On Vercel, SQLite demo data is created in ephemeral storage, so bookings and admin changes are not persistent across deployments or cold starts. Use a persistent database and external media storage for a production deployment.
