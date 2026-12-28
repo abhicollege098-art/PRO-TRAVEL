@@ -1,0 +1,28 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+{% block title %}Book {{ package.title }} — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">ONE STEP CLOSER</span><h1>Let’s make it <em>official.</em></h1><p>Choose your travel details and how you’d like to pay.</p></div></section>
+<section class="container booking-layout">
+  <div class="booking-form-card">
+    <span class="eyebrow">TRAVELLER DETAILS</span><h2>Plan your booking</h2>
+    <p class="muted small-text">You have {{ available_points }} demo reward points. 1 point = ₹1 off a future booking.</p>
+    <form method="post" class="stack-form" id="booking-form">{% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}<label class="booking-field field-{{ field.name }}">{{ field.label }}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}
+      <p class="muted small-text">An optional advance is available only with EMI. Payment schedules, points and group shares are demo tracking; no money is collected.</p>
+      <button class="button button-full" type="submit">Confirm demo booking <span>→</span></button>
+    </form>
+  </div>
+  <aside class="booking-card booking-summary">
+    <span class="eyebrow">YOUR TOUR</span><div class="summary-image"><img src="{{ package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=850&q=80' }}" alt="{{ package.destination }}"></div>
+    <h2>{{ package.title }}</h2><p class="agency-name">{{ package.provider_name }} · {{ package.duration_days }} days</p>
+    <div class="summary-line"><span>Price per person</span><b>₹{{ package.price_per_person|floatformat:0 }}</b></div>
+    <div class="summary-line"><span>Travellers</span><b id="summary-persons">2</b></div>
+    <div class="summary-line"><span>Rewards discount</span><b id="summary-discount">₹0</b></div>
+    <div class="summary-line"><span>Optional advance</span><b id="summary-advance">₹0</b></div>
+    <div class="summary-line total-line"><span>Estimated trip total</span><b id="summary-total">₹{{ estimated_total|floatformat:0 }}</b></div>
+    <p class="small-text muted">Final amount is based on the package price, travellers and any points redeemed.</p>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}{{ group_prices|json_script:"package-group-prices" }}<script>window.packagePrice={{ package.price_per_person }};window.packageGroupPrices=JSON.parse(document.getElementById("package-group-prices").textContent);</script><script src="{% static 'tours/js/booking.js' %}" defer></script>{% endblock %}

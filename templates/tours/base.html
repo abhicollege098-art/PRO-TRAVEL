@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find, compare and book affordable tours with Travel Mate.">
+  <title>{% block title %}Travel Mate — Explore within your budget{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tours/css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'tours/css/overrides.css' %}?v=3">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% url 'home' %}" aria-label="Travel Mate home"><span class="brand-mark">✳</span> travel<span>mate</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{% url 'search_tours' %}">Explore tours</a>
+        <a href="{% url 'local_tour_portal' %}">Local packages</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'local_request_list' %}">Custom trip requests</a>
+        {% endif %}
+        <a href="{% url 'plan_trip' %}">Smart trip planner</a>
+        <a href="{% url 'emi_calculator' %}">EMI calculator</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'my_bookings' %}">My trips</a>
+          {% if user.local_provider %}<a href="{% url 'local_provider_dashboard' %}">Provider studio</a>{% endif %}
+          <span class="nav-user">Hi, {{ user.first_name|default:user.username }}</span>
+          <form action="{% url 'logout' %}" method="post" class="inline-form">{% csrf_token %}<button class="nav-button" type="submit">Log out</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a class="button button-small" href="{% url 'signup' %}">Get started <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </nav>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  {% if messages %}<div class="container messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand brand-light" href="{% url 'home' %}"><span class="brand-mark">✳</span> travel<span>mate</span></a><p>Make room for the trip you’ve been dreaming of.</p><span class="footer-note">A student MVP · Sample listings only · No live payments</span></div></footer>
+  <script src="{% static 'tours/js/site.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

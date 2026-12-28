@@ -1,0 +1,55 @@
+{% extends 'tours/base.html' %}
+{% block title %}Local tour packages — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">DISCOVER YOUR NEXT LOCAL GETAWAY</span><h1>One place, more ways to <em>explore.</em></h1><p>Compare approved local guides, tour operators, and travel agencies by destination, price, accommodation, and services.</p></div></section>
+<section class="container local-portal">
+  <div class="local-filter-card">
+    <form method="get" action="{% url 'local_tour_portal' %}" class="local-filter-form">
+      <label for="location-filter">Choose a destination</label>
+      <select id="location-filter" name="location">
+        <option value="">All destinations</option>
+        {% for location in locations %}<option value="{{ location }}" {% if selected_location|lower == location|lower %}selected{% endif %}>{{ location }}</option>{% endfor %}
+      </select>
+      <button class="button button-small" type="submit">Show local packages <span>→</span></button>
+      {% if selected_location %}<a class="text-link" href="{% url 'local_tour_portal' %}">Clear destination</a>{% endif %}
+    </form>
+    {% if locations %}<div class="location-chips" aria-label="Browse destinations">{% for location in locations %}<a href="{% url 'local_tour_portal' %}?location={{ location|urlencode }}">{{ location }}</a>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="local-filter-card">
+    {% if user.is_authenticated and not user.local_provider %}
+      <a class="button" href="{% url 'local_request_create' %}">Request a custom local trip <span>→</span></a>
+      <a class="text-link" href="{% url 'local_request_list' %}">View my requests</a>
+    {% elif not user.is_authenticated %}
+      <a class="button" href="{% url 'local_provider_signup' %}">Register as a local provider <span>→</span></a>
+      <a class="text-link" href="{% url 'login' %}?next={% url 'local_request_create' %}">Request a custom trip</a>
+    {% endif %}
+  </div>
+
+  <div class="local-results-heading">
+    <div><span class="eyebrow">LOCAL TOUR GROUPS</span><h2>{% if selected_location %}Packages in {{ selected_location }}{% else %}Explore by destination{% endif %}</h2></div>
+    <span class="results-meta">{{ package_count }} package{{ package_count|pluralize }} · {{ location_groups|length }} location{{ location_groups|length|pluralize }}</span>
+  </div>
+
+  {% for location_group in location_groups %}
+    <section class="local-location-group">
+      <div class="local-location-heading"><div><span class="eyebrow">DESTINATION</span><h2>{{ location_group.name }}</h2></div><span>{{ location_group.package_count }} package{{ location_group.package_count|pluralize }}</span></div>
+      {% for agency_group in location_group.agencies %}
+        <section class="local-agency-group">
+          <div class="local-agency-heading"><div><span class="agency-avatar">{{ agency_group.agency.name|slice:':1' }}</span><div><h3>{{ agency_group.agency.name }}</h3><p>{{ agency_group.agency.description|default:'Local tour packages from this approved provider.' }}</p></div></div><span>{{ agency_group.packages|length }} option{{ agency_group.packages|length|pluralize }}</span></div>
+          <div class="package-grid local-package-grid">
+            {% for package in agency_group.packages %}
+              <article class="package-card">
+                <a class="card-image" href="{% url 'package_detail' package.pk %}"><img src="{{ package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80' }}" alt="{{ package.destination }} landscape"><span class="image-badge">{{ package.duration_days }} days</span></a>
+                <div class="card-body"><div class="card-location">{{ package.locations|default:package.destination }}, {{ package.state }}</div><h3><a href="{% url 'package_detail' package.pk %}">{{ package.title }}</a></h3><p class="card-description">{{ package.description|truncatewords:18 }}</p><div class="card-bottom"><span class="agency-name">{{ agency_group.agency.name }}</span><span class="price">₹{{ package.price_per_person|floatformat:0 }} <small>/ person</small></span></div><a class="card-cta" href="{% url 'package_detail' package.pk %}">View package <span>↗</span></a></div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </section>
+  {% empty %}
+    <div class="empty-state results-empty"><span>⌖</span><h2>{% if selected_location %}No local packages found for {{ selected_location }}{% else %}No local packages yet{% endif %}</h2><p>Try another destination or check back when more approved providers publish packages.</p><a class="button" href="{% url 'search_tours' %}">Browse all tours <span>→</span></a></div>
+  {% endfor %}
+  <p class="notice"><span>ⓘ</span> Sample packages and prices are illustrative only. Provider groupings show published listings, not confirmed availability or bookings.</p>
+</section>
+{% endblock %}

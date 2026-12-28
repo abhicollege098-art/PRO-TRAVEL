@@ -1,0 +1,77 @@
+{% extends 'tours/base.html' %}
+{% block title %}Travel Mate — Explore within your budget{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEXT GETAWAY, MADE SIMPLE</span>
+      <h1>Explore the world<br>within your <em>budget.</em></h1>
+      <p class="hero-lede">Find local experiences, compare packages and make your next escape fit your budget.</p>
+      <div class="hero-actions"><a class="button" href="#tour-search">Find your next tour <span>↗</span></a><a class="text-link" href="{% url 'plan_trip' %}">Build a smart trip plan <span>→</span></a></div>
+      <div class="hero-proof"><span class="proof-check" aria-hidden="true">✓</span><span>Thoughtful trips, without the guesswork.</span></div>
+    </div>
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85" alt="A traveller enjoying a mountain landscape">
+      <div class="image-caption"><span class="caption-icon">⌖</span><span><b>Find your kind of escape</b><small>From misty hills to quiet coastlines</small></span></div>
+      <div class="floating-tag"><span>✦</span> Travel made thoughtful</div>
+      <div class="travel-orbit-card" aria-hidden="true">
+        <span class="orbit-heading">YOUR NEXT STOP</span>
+        <svg class="orbit-globe" viewBox="0 0 180 130" focusable="false">
+          <circle class="globe-halo" cx="90" cy="68" r="52"/>
+          <ellipse class="globe-route" cx="90" cy="70" rx="77" ry="30"/>
+          <circle class="globe-sphere" cx="90" cy="68" r="43"/>
+          <path class="globe-land" d="M66 39l11-8 9 2 4 8-7 5-2 9-7 1-3 8-8-3-4-10 4-6-3-6zm31-8 8-4 9 4 1 7 9 4-2 8-8 1-5 8-7-2-2-10-6-4 4-8zm-6 39 7 1 4 6-5 7-1 12-6 5-5-8 2-9-4-7z"/>
+          <circle class="globe-star" cx="27" cy="43" r="2"/>
+          <circle class="globe-star" cx="151" cy="40" r="2.5"/>
+          <circle class="globe-star" cx="140" cy="102" r="1.8"/>
+        </svg>
+        <div class="animated-bus">
+          <svg viewBox="0 0 72 42" focusable="false">
+            <path d="M6 28h60v5H6z" fill="#174b36"/>
+            <rect x="7" y="7" width="57" height="25" rx="6" fill="#fffdf7" stroke="#174b36" stroke-width="2"/>
+            <path d="M13 12h13v9H13zm17 0h13v9H30zm17 0h11v9H47z" fill="#9ad1cf"/>
+            <path d="M9 24h53v4H9z" fill="#f3bf62"/>
+            <circle cx="20" cy="33" r="5" fill="#173c2c"/>
+            <circle cx="20" cy="33" r="2" fill="#eaf3e9"/>
+            <circle cx="52" cy="33" r="5" fill="#173c2c"/>
+            <circle cx="52" cy="33" r="2" fill="#eaf3e9"/>
+            <path d="M65 19h3v7h-3z" fill="#ed9562"/>
+          </svg>
+        </div>
+        <span class="orbit-caption">Go where you grow</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="search-section" id="tour-search">
+  <div class="container search-shell">
+    <div class="search-heading"><div><span class="eyebrow">LET'S GET YOU THERE</span><h2>Find your perfect tour</h2></div><span class="search-step">01 <i>/</i> 03</span></div>
+    <form action="{% url 'search_tours' %}" method="get" class="search-form">
+      <label class="search-field"><span class="field-icon">⌖</span><span class="field-content"><small>Where to?</small><input type="text" name="destination" placeholder="Try Munnar, Kerala"></span></label>
+      <label class="search-field"><span class="field-icon">▦</span><span class="field-content"><small>Travel date</small><input type="date" name="travel_date" min="{% now 'Y-m-d' %}"></span></label>
+      <label class="search-field"><span class="field-icon">♧</span><span class="field-content"><small>Travellers</small><select name="persons"><option value="1">1 person</option><option value="2" selected>2 persons</option><option value="3">3 persons</option><option value="4">4 persons</option><option value="5">5+ persons</option></select></span></label>
+      <label class="search-field"><span class="field-icon">₹</span><span class="field-content"><small>Min budget · total</small><input type="number" name="min_budget" min="0" placeholder="No minimum"></span></label>
+      <label class="search-field"><span class="field-icon">₹</span><span class="field-content"><small>Max budget · total</small><input type="number" name="max_budget" min="0" placeholder="e.g. 15,000"></span></label>
+      <button class="button search-button" type="submit">Search tours <span>→</span></button>
+    </form>
+    <p class="search-hint">Compare agency and local-provider trips. Set a total budget for your group.</p>
+  </div>
+</section>
+<section class="section container featured-section">
+  <div class="section-heading"><div><span class="eyebrow">GOOD PLACES, GOOD PEOPLE</span><h2>Popular getaways</h2><p>Hand-picked ideas for your next little escape.</p></div><a class="text-link" href="{% url 'search_tours' %}">Browse all tours <span>→</span></a></div>
+  <div class="package-grid">
+    {% for package in packages %}
+      <article class="package-card">
+        <a class="card-image" href="{% url 'package_detail' package.pk %}"><img src="{{ package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80' }}" alt="{{ package.destination }} landscape"><span class="image-badge">{{ package.duration_days }} days</span><span class="image-arrow">↗</span></a>
+        <div class="card-body"><div class="card-location">{{ package.destination }}, {{ package.state }}</div><h3><a href="{% url 'package_detail' package.pk %}">{{ package.title }}</a></h3><div class="card-bottom"><span class="agency-name">with {{ package.provider_name }}</span><span class="price">₹{{ package.price_per_person|floatformat:0 }} <small>/ person</small></span></div></div>
+      </article>
+    {% empty %}
+      <div class="empty-state"><span>✳</span><h3>Your next favorite trip is on its way.</h3><p>Run the demo data command to add sample multi-location getaways.</p></div>
+    {% endfor %}
+  </div>
+  <p class="notice"><span>ⓘ</span> Illustrative packages and prices, not live agency offers. Booking and payment are demo-only.</p>
+</section>
+<section class="section compare-strip"><div class="container compare-inner"><div class="compare-symbol">⇄</div><div><span class="eyebrow">A LITTLE CLARITY GOES A LONG WAY</span><h2>Compare before you commit.</h2><p>Compare agencies and local experts by stay, services, group price and trip duration.</p></div><a href="{% url 'search_tours' %}" class="button button-dark">Explore & compare <span>→</span></a></div></section>
+<section class="section planner-strip"><div class="container compare-inner"><div class="compare-symbol">✦</div><div><span class="eyebrow">A THOUGHTFUL TRIP, START TO FINISH</span><h2>Plan, compare and split with ease.</h2><p>Get a budget outline, sample itinerary, route order, seasonal tips and group payment tracker.</p></div><a href="{% url 'plan_trip' %}" class="button button-dark">Open smart planner <span>→</span></a></div></section>
+<section class="section container steps-section"><div class="section-heading"><div><span class="eyebrow">YOUR TRIP, THREE SIMPLE STEPS</span><h2>From daydream to departure</h2></div></div><div class="steps-grid"><article><span class="step-number">01</span><h3>Find your fit</h3><p>Choose your destination, group size and a budget that feels right.</p></article><article><span class="step-number">02</span><h3>Compare the details</h3><p>Check packages across agencies before deciding what works for you.</p></article><article><span class="step-number">03</span><h3>Book your way</h3><p>Reserve a trip and explore an estimated EMI plan at checkout.</p></article></div></section>
+{% endblock %}

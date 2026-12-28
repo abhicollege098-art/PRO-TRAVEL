@@ -1,0 +1,17 @@
+{% extends 'tours/base.html' %}
+{% block title %}My trips — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">YOUR TRAVEL PLANS</span><h1>My <em>trips.</em></h1><p>Every little getaway, all in one place.</p><div class="points-balance"><b>{{ points_balance }}</b> demo reward points <span>· 100 points = ₹100 redeemable</span></div></div></section>
+<section class="container section">{% if bookings %}<div class="booking-list">{% for booking in bookings %}
+  <article class="booking-list-card trip-card">
+    <img src="{{ booking.package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=600&q=80' }}" alt="{{ booking.package.destination }}">
+    <div class="booking-list-info"><span class="eyebrow">BOOKING #{{ booking.pk }} · {{ booking.get_status_display|upper }}</span><h2>{{ booking.package.title }}</h2><p>{{ booking.package.destination }} · {{ booking.travel_date|date:'M j, Y' }} · {{ booking.persons }} traveller{{ booking.persons|pluralize }}</p><small>{{ booking.package.provider_name }} · {{ booking.get_payment_type_display }}</small></div>
+    <div class="booking-list-price"><b>₹{{ booking.payable_total|floatformat:0 }}</b><span>Total after rewards</span></div>
+    <div class="trip-details">
+      <div class="split-tracker"><h3>Group payment split</h3><ul>{% for share in booking.group_contributions.all %}<li><span>{{ share.member_name }} · ₹{{ share.amount|floatformat:2 }}</span><span>{% if share.paid %}Marked paid{% else %}Pending{% endif %}</span><form method="post" action="{% url 'toggle_group_contribution' booking.pk share.pk %}">{% csrf_token %}<button class="text-button" type="submit">{% if share.paid %}Undo{% else %}Mark paid{% endif %}</button></form></li>{% endfor %}</ul><small>Demo tracker only. It does not collect or verify payments.</small></div>
+      {% if booking.payment_type == 'emi' %}<div class="trip-schedule"><h3>Instalment schedule</h3><ul>{% for payment in booking.payments.all %}{% if payment.payment_type == 'emi' %}<li>{{ payment.due_date|date:'M j, Y' }} · ₹{{ payment.amount|floatformat:2 }}</li>{% endif %}{% endfor %}</ul><small>Illustrative schedule; no lender or payment partner connected.</small></div>{% endif %}
+      <p class="trip-rewards">Earned {{ booking.reward_points }} points{% if booking.points_redeemed %} · Redeemed {{ booking.points_redeemed }} points{% endif %}</p>
+    </div>
+  </article>
+{% endfor %}</div>{% else %}<div class="empty-state results-empty"><span>✈</span><h2>No trips booked yet</h2><p>Something wonderful is waiting out there.</p><a class="button" href="{% url 'search_tours' %}">Find a tour <span>→</span></a></div>{% endif %}</section>
+{% endblock %}

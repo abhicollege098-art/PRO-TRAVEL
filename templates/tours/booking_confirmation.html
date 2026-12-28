@@ -1,0 +1,22 @@
+{% extends 'tours/base.html' %}
+{% block title %}Booking confirmed — Travel Mate{% endblock %}
+{% block content %}
+<section class="confirmation-wrap container"><div class="confirmation-card">
+  <div class="confirmation-check">✓</div><span class="eyebrow">YOUR DEMO BOOKING IS IN</span><h1>Adventure is <em>calling.</em></h1>
+  <p class="muted">Booking #{{ booking.pk }} is saved to your account. This is a demo reservation; no payment was processed.</p>
+  <div class="confirmation-summary">
+    <div><span>Tour</span><b>{{ booking.package.title }}</b></div>
+    <div><span>Travel date</span><b>{{ booking.travel_date|date:'M j, Y' }}</b></div>
+    <div><span>Travellers</span><b>{{ booking.persons }}</b></div>
+    <div><span>Trip total</span><b>₹{{ booking.total_price|floatformat:2 }}</b></div>
+    {% if booking.discount_amount %}<div><span>Points discount</span><b>− ₹{{ booking.discount_amount|floatformat:2 }}</b></div>{% endif %}
+    <div><span>Total after discount</span><b>₹{{ booking.payable_total|floatformat:2 }}</b></div>
+    <div><span>Payment choice</span><b>{{ booking.get_payment_type_display }}</b></div>
+    {% if booking.advance_amount %}<div><span>Scheduled advance</span><b>₹{{ booking.advance_amount|floatformat:2 }}</b></div>{% endif %}
+    <div><span>Demo points earned</span><b>{{ booking.reward_points }} points</b></div>
+    {% if booking.payment_type == 'emi' %}<div><span>Estimated EMI</span><b>₹{{ booking.emi_plan.monthly_amount|floatformat:2 }} × {{ booking.emi_plan.months }} months</b></div>{% endif %}
+  </div>
+  {% if installments %}<div class="schedule-wrap"><h2>Illustrative instalment schedule</h2><table class="schedule-table"><thead><tr><th>Due date</th><th>Amount</th><th>Status</th></tr></thead><tbody>{% for payment in installments %}<tr><td>{{ payment.due_date|date:'M j, Y' }}</td><td>₹{{ payment.amount|floatformat:2 }}</td><td>{{ payment.status }}</td></tr>{% endfor %}</tbody></table><p class="muted small-text">These dates and amounts are demo estimates, not a financing agreement or payment request.</p></div>{% endif %}
+  <div class="confirmation-actions"><a class="button" href="{% url 'my_bookings' %}">View my trips <span>→</span></a><a class="text-link" href="{% url 'search_tours' %}">Find another tour</a></div>
+</div></section>
+{% endblock %}

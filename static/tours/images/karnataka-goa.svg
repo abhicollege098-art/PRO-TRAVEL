@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="Illustrative Karnataka and Goa landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#66b7c7"/>
+      <stop offset="1" stop-color="#d8e7c8"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f7d55"/>
+      <stop offset="1" stop-color="#203e35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#sky)"/>
+  <circle cx="930" cy="150" r="70" fill="#f5ca69" opacity=".9"/>
+  <path d="M0 430L180 300 330 420 520 220 700 420 890 280 1200 470V700H0Z" fill="url(#hill)" opacity=".86"/>
+  <path d="M0 520C180 470 310 560 470 510C650 450 780 540 950 480C1060 440 1140 450 1200 470V700H0Z" fill="#1f5f4a"/>
+  <path d="M0 610C220 570 360 640 560 590C760 540 900 620 1200 570V700H0Z" fill="#d2aa62"/>
+  <path d="M0 640C250 600 410 680 650 620C860 570 1020 650 1200 610V700H0Z" fill="#2e7a82"/>
+  <g fill="#fff" opacity=".75">
+    <path d="M100 150c20-32 70-32 90 0 30-18 72 3 72 38H28c0-35 42-56 72-38Z"/>
+  </g>
+</svg>

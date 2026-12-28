@@ -1,0 +1,23 @@
+{% extends 'tours/base.html' %}
+{% block title %}{{ title }} — Travel Mate{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-art">
+    <div class="auth-art-copy">
+      <span class="eyebrow">{% if kind == 'agency' %}GROW YOUR TRAVEL BUSINESS{% elif kind == 'local-provider' %}SHARE YOUR LOCAL EXPERTISE{% else %}MAKE ROOM FOR MORE GETAWAYS{% endif %}</span>
+      <h2>{% if kind == 'agency' %}Meet your next<br>happy <em>traveller.</em>{% elif kind == 'local-provider' %}Show travellers<br>your <em>home.</em>{% else %}A world of<br>new <em>stories.</em>{% endif %}</h2>
+      <p>{% if kind == 'agency' %}Join a thoughtful marketplace for travellers who value a good trip.{% elif kind == 'local-provider' %}Publish local tours and respond to custom trip requests after approval.{% else %}Save your favourite plans and keep every booking in one place.{% endif %}</p>
+    </div>
+    <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1100&q=85" alt="Blue ocean waves">
+  </div>
+  <div class="auth-panel"><div class="auth-form-wrap">
+    <span class="eyebrow">{% if kind == 'agency' %}PARTNER WITH US{% elif kind == 'local-provider' %}LOCAL PROVIDER REGISTRATION{% else %}START YOUR JOURNEY{% endif %}</span>
+    <h1>{{ title }}</h1>
+    <p class="muted">{% if kind == 'agency' or kind == 'local-provider' %}Provider listings are reviewed before appearing to travellers.{% else %}Create an account to save your trips and bookings.{% endif %}</p>
+    <form method="post" class="stack-form">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}
+      <label>{{ field.label }}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+    {% endfor %}<button class="button button-full" type="submit">{{ submit_label }} <span>→</span></button></form>
+    <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div></div>
+</section>
+{% endblock %}

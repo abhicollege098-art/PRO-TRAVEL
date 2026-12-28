@@ -1,0 +1,92 @@
+{% extends 'tours/base.html' %}
+{% block title %}Smart trip planner — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">YOUR TRIP, THOUGHTFULLY PLANNED</span><h1>A smarter way to <em>get away.</em></h1><p>Build a sample itinerary, check your budget and organise a route in one place.</p></div></section>
+<section class="container planner-page">
+  <div class="planner-intro notice"><span>ⓘ</span><p><b>Rules-based project demo, not an AI service.</b> Package suggestions use this site's sample listings. Seasonal notes aren't live forecasts, and prices are illustrative.</p></div>
+  <form method="get" action="{% url 'plan_trip' %}" class="planner-form">
+    <div class="planner-form-heading"><span class="eyebrow">TELL US WHAT YOU HAVE IN MIND</span><h2>Build your custom Kerala tour</h2></div>
+    <div class="planner-fields">
+      <label class="planner-field">Preferred destination or place{{ form.destination }}<small class="field-help">Add a custom place or area not listed below.</small>{% for error in form.destination.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      <label class="planner-field">Total group budget (₹){{ form.budget }}{% for error in form.budget.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      <label class="planner-field">Travellers{{ form.persons }}{% for error in form.persons.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      <label class="planner-field">Trip days{{ form.days }}{% for error in form.days.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      <label class="planner-field">Travel month (1–12){{ form.travel_month }}<small class="field-help">Optional; used for general seasonal guidance only.</small>{% for error in form.travel_month.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+    </div>
+    <fieldset class="kerala-selection">
+      <legend>Select one or more Kerala districts</legend>
+      <p class="muted small-text">Choosing a district includes its listed tourist places when matching sample packages.</p>
+      <div class="location-checkbox-grid">{% for district in kerala_districts %}<label class="location-option"><input type="checkbox" name="districts" value="{{ district }}" {% if district in selected_districts %}checked{% endif %}><span>{{ district }}</span></label>{% endfor %}</div>
+      {% for error in form.districts.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+    </fieldset>
+    <fieldset class="kerala-selection tourist-selection">
+      <legend>Or pick specific tourist locations</legend>
+      <p class="muted small-text">You can combine places across districts to create a multi-stop custom tour.</p>
+      {% for group in kerala_location_groups %}
+        <details class="tourist-district" {% if group.selected %}open{% endif %}>
+          <summary>{{ group.district }} <span>{{ group.locations|length }} locations</span></summary>
+          <div class="location-checkbox-grid">{% for location in group.locations %}<label class="location-option"><input type="checkbox" name="tourist_locations" value="{{ location }}" {% if location in selected_locations %}checked{% endif %}><span>{{ location }}</span></label>{% endfor %}</div>
+        </details>
+      {% endfor %}
+      {% for error in form.tourist_locations.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+    </fieldset>
+    <label class="planner-field planner-field-wide route-stops-field">{{ form.route_stops.label }}{{ form.route_stops }}<small class="field-help">{{ form.route_stops.help_text }}</small>{% for error in form.route_stops.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+    {{ form.non_field_errors }}
+    <button class="button" type="submit">Build my sample plan <span>→</span></button>
+  </form>
+
+  {% if planned %}
+    <div class="planner-results">
+      <section class="planner-card">
+        <span class="eyebrow">01 · SMART PACKAGE MATCH</span><h2>Trips within your outline</h2>
+        <p class="muted">Up to {{ travellers }} travellers · {{ travel_days }} days · ₹{{ total_budget|floatformat:0 }} total group budget (₹{{ per_person_budget|floatformat:0 }} per person).</p>
+        {% if selected_areas %}<p><b>Selected tour areas:</b> {{ selected_areas|join:", " }}</p>{% endif %}
+        {% if packages %}<div class="planner-package-list">{% for package in packages %}
+          <article class="planner-package">
+            <img src="{{ package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=700&q=80' }}" alt="{{ package.destination }}">
+            <div><span class="card-location">{{ package.destination }}, {{ package.state }}</span><h3>{{ package.title }}</h3><p>{{ package.provider_name }} · {{ package.duration_days }} days · ₹{{ package.planner_group_price|floatformat:0 }} for {{ travellers }} travellers</p><a class="text-link" href="{% url 'package_detail' package.pk %}">Explore package <span>→</span></a></div>
+          </article>
+        {% endfor %}</div>{% else %}<p>No listed packages match the selected area, group budget and trip length. Try adding locations or widening your budget or trip length.</p>{% endif %}
+      </section>
+
+      <section class="planner-card">
+        <span class="eyebrow">02 · SMART BUDGET DISTRIBUTION</span><h2>Give every rupee a job</h2>
+        <p class="muted">Illustrative planning split of your total group budget; adjust it to your real needs.</p>
+        <div class="budget-breakdown">{% for item in budget_breakdown %}<div class="budget-row"><div><b>{{ item.label }}</b><span>₹{{ item.amount|floatformat:0 }} · {{ item.percent|floatformat:0 }}%</span></div><div class="budget-track"><i style="width:{{ item.percent }}%"></i></div></div>{% endfor %}</div>
+      </section>
+
+      <section class="planner-card">
+        <span class="eyebrow">03 · A STARTING ITINERARY</span><h2>{{ travel_days }}-day trip outline</h2>
+        <p class="muted">A flexible structure to customise with your chosen package and local advice.</p>
+        <div class="itinerary-list">{% for day in itinerary_days %}<article><span class="itinerary-day">DAY {{ day }}</span><div><h3>{% if day == 1 %}Arrive & get oriented{% elif day == travel_days %}A relaxed farewell{% else %}Explore at your pace{% endif %}</h3><p>Morning: ease into the day · Afternoon: explore a local highlight · Evening: leave time to rest and enjoy the area.</p></div></article>{% endfor %}</div>
+      </section>
+
+      <section class="planner-card">
+        <span class="eyebrow">04 · SEASONAL DESTINATION IDEAS</span><h2>Plan around the season</h2>
+        <p class="muted">{{ seasonal_note }}</p>
+        <div class="seasonal-ideas">{% for package in suggested_destinations %}<a href="{% url 'package_detail' package.pk %}"><b>{{ package.destination }}</b><span>{{ package.title }} · ₹{{ package.price_per_person|floatformat:0 }}/person</span></a>{% empty %}<p>No illustrative sample packages available yet.</p>{% endfor %}</div>
+      </section>
+
+      <section class="planner-card">
+        <span class="eyebrow">05 · ROUTE ORDER HELPER</span><h2>Make your stops flow</h2>
+        <p class="muted">For the stops you provided, a nearest-next-stop estimate starts from your first stop. It uses straight-line coordinates, not traffic or road conditions.</p>
+        {% if ordered_route %}<ol class="route-list">{% for stop in ordered_route %}<li><span>{{ forloop.counter }}</span><b>{{ stop.name }}</b><small>{{ stop.latitude }}, {{ stop.longitude }}</small></li>{% endfor %}</ol><a class="button button-small" href="{{ route_url }}" target="_blank" rel="noopener noreferrer">Open route in Maps ↗</a>{% else %}<p class="muted">Add two or more named stops with coordinates in the form above to arrange a route.</p>{% endif %}
+      </section>
+
+      <section class="planner-card feature-link-card">
+        <span class="eyebrow">06 · VIRTUAL DESTINATION PREVIEW</span><h2>Take a look around first</h2>
+        <p class="muted">Open a map search for destination imagery and available Street View. Coverage and 360° previews depend on the location and Google Maps.</p>
+        <a class="button button-small" href="{{ preview_url }}" target="_blank" rel="noopener noreferrer">Preview destination ↗</a>
+      </section>
+
+      <section class="planner-card emergency-card">
+        <span class="eyebrow">07 · TRAVEL SAFETY</span><h2>Keep help close</h2>
+        <p><b>India emergency number: 112.</b> For urgent assistance, contact local emergency services. Confirm local numbers and medical facilities before departure.</p>
+        <a class="button button-small" href="{{ hospital_url }}" target="_blank" rel="noopener noreferrer">Find hospitals near {{ packages.0.destination|default:'your destination' }} ↗</a>
+        <small>Map results may be incomplete or out of date. This demo does not provide live emergency dispatch or verified nearby services.</small>
+      </section>
+    </div>
+  {% endif %}
+  <p class="notice"><span>ⓘ</span> Sample data and estimates only. Confirm destinations, routes, weather, safety information, availability and final prices with trusted local sources.</p>
+</section>
+{% endblock %}

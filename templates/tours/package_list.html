@@ -1,0 +1,26 @@
+{% extends 'tours/base.html' %}
+{% block title %}Find tours — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">A GOOD TRIP STARTS HERE</span><h1>Find tours that feel <em>right.</em></h1><p>Browse affordable getaways from approved travel agencies.</p></div></section>
+<section class="container results-layout">
+  <aside class="filter-panel"><span class="eyebrow">MAKE IT YOURS</span><h2>Refine your search</h2><form method="get" action="{% url 'search_tours' %}" class="filter-form">
+    <label>Destination<input name="destination" value="{{ destination }}" placeholder="e.g. Munnar"></label>
+    <label>Travel date<input type="date" name="travel_date" value="{{ travel_date }}" min="{% now 'Y-m-d' %}"></label>
+    <label>Number of persons<select name="persons">{% for n in "12345" %}<option value="{{ n }}" {% if persons|stringformat:'s' == n %}selected{% endif %}>{{ n }} {% if n == '1' %}person{% else %}persons{% endif %}</option>{% endfor %}</select></label>
+    <label>Minimum total budget (₹)<input type="number" name="min_budget" min="0" value="{{ min_budget }}" placeholder="No minimum"></label>
+    <label>Maximum total budget (₹)<input type="number" name="max_budget" min="0" value="{{ max_budget }}" placeholder="No maximum"></label>
+    <button class="button button-full" type="submit">Update results <span>→</span></button>
+    <a class="filter-reset" href="{% url 'search_tours' %}">Clear filters</a>
+  </form></aside>
+  <div class="results-content"><div class="results-head"><div><span class="eyebrow">YOUR SHORTLIST</span><h2>{{ packages|length }} tour{{ packages|length|pluralize }} to explore</h2></div><span class="results-meta">Prices per person · {{ persons }} travellers</span></div>
+    {% if packages %}<form action="{% url 'compare_tours' %}" method="get"><div class="package-grid results-grid">
+      {% for package in packages %}<article class="package-card result-card">
+        <a class="card-image" href="{% url 'package_detail' package.pk %}?travel_date={{ travel_date|urlencode }}"><img src="{{ package.image_src|default:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80' }}" alt="{{ package.destination }} landscape"><span class="image-badge">{{ package.duration_days }} days</span></a>
+        <div class="card-body"><div class="card-location">{{ package.destination }}, {{ package.state }}</div><h3><a href="{% url 'package_detail' package.pk %}?travel_date={{ travel_date|urlencode }}">{{ package.title }}</a></h3><p class="card-description">{{ package.description|truncatewords:17 }}</p><div class="card-bottom"><span class="agency-name">{{ package.provider_name }}</span><span class="price">₹{{ package.selected_group_price|floatformat:0 }} <small>/ {{ persons }} travellers</small></span></div><label class="compare-check"><input type="checkbox" name="id" value="{{ package.pk }}"> Add to compare</label><a class="card-cta" href="{% url 'package_detail' package.pk %}?travel_date={{ travel_date|urlencode }}">View details <span>↗</span></a></div>
+      </article>{% endfor %}
+    </div><div class="compare-action"><span>Choose up to 3 packages to compare</span><button class="button button-dark" type="submit">Compare selected <span>⇄</span></button></div></form>
+    {% else %}<div class="empty-state results-empty"><span>⌕</span><h3>No matching tours just yet</h3><p>Try a nearby destination or widen your budget to see more options.</p><a class="button" href="{% url 'search_tours' %}">Show all tours</a></div>{% endif %}
+    <p class="notice"><span>ⓘ</span> Sample listings and prices are illustrative only; they are not live agency offers.</p>
+  </div>
+</section>
+{% endblock %}

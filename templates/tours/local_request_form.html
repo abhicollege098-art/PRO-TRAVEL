@@ -1,0 +1,6 @@
+{% extends 'tours/base.html' %}
+{% block title %}Request a custom local trip — Travel Mate{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">PLAN IT YOUR WAY</span><h1>Request a custom <em>local trip.</em></h1><p>Tell approved local providers where you want to go and what matters to your group.</p></div></section>
+<section class="container form-page"><form method="post" class="stack-form">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<label>{{ field.label }}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}<div class="form-actions"><a href="{% url 'local_tour_portal' %}" class="text-link">Cancel</a><button type="submit" class="button">Share trip requirements <span>→</span></button></div><p class="notice">Demo marketplace request only. No provider is booked and no payment is collected.</p></form></section>
+{% endblock %}
